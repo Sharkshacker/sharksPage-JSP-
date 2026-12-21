@@ -217,6 +217,5 @@
             </ul>
         </form>
     </div>
-    <script src="../js/modal.js"></script>
 </body>
 </html>

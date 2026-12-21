@@ -106,7 +106,6 @@
     }
 %>
 </div>
-<script src="js/modal.js"></script>
 <script src="js/mypage.js"></script>
 </body>
 </html>

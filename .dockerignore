@@ -1,0 +1,7 @@
+.git
+mysql_data
+db
+# userupload에는 처음부터 있어야 하는 파일만 넣는다
+ROOT/userupload/*
+!ROOT/userupload/user.xml
+!ROOT/userupload/해커이미지.jpg

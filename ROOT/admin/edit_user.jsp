@@ -133,6 +133,5 @@
         <button type="submit">저장</button>
     </form>
 </div>
-<script src="../js/modal.js"></script>
 </body>
 </html>

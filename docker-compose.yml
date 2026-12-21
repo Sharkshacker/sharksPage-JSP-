@@ -1,4 +1,6 @@
-version: '3.8'
+# 초기화:  docker compose down -v  후  docker compose up -d --build
+# 다른 PC에서도 접속해야 하면 BIND_ADDR=0.0.0.0 으로 실행 (취약한 사이트이니 믿을 수 있는 망에서만)
+name: sharkspage
 
 services:
   mysql:
@@ -6,32 +8,40 @@ services:
     container_name: mysql
     restart: unless-stopped
     environment:
-      MYSQL_ROOT_PASSWORD: root123   
-      MYSQL_DATABASE: Sharks             
-      MYSQL_USER: admin                  
-      MYSQL_PASSWORD: student1234        
+      MYSQL_ROOT_PASSWORD: root123
+      MYSQL_DATABASE: Sharks
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: student1234
     ports:
-      - "3306:3306"
+      - "${BIND_ADDR:-127.0.0.1}:3306:3306"
     volumes:
-      - ./mysql_data:/var/lib/mysql
+      - db_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
 
   tomcat:
-    image: tomcat:latest
+    build: .
     container_name: tomcat
     restart: unless-stopped
+    environment:
+      UMASK: "0022"   # 업로드한 파일을 Apache가 읽을 수 있게
     ports:
-      - "8080:8080"
+      - "${BIND_ADDR:-127.0.0.1}:8080:8080"
     volumes:
-      - ./ROOT:/usr/local/tomcat/webapps/ROOT   
-      - ./ROOT/WEB-INF/lib:/usr/local/tomcat/webapps/ROOT/WEB-INF/lib
+      - userupload:/usr/local/tomcat/webapps/ROOT/userupload
     depends_on:
       - mysql
 
   apache:
-    image: apache:latest
+    image: httpd:latest
     container_name: apache
     restart: unless-stopped
     ports:
-      - "8081:80"
+      - "${BIND_ADDR:-127.0.0.1}:8081:80"
     volumes:
-      - ./ROOT/userupload:/usr/local/apache2/htdocs/userupload   
+      - userupload:/usr/local/apache2/htdocs/userupload
+    depends_on:
+      - tomcat
+
+volumes:
+  db_data:
+  userupload:
