@@ -43,8 +43,30 @@
         "JOIN user_table u ON b.user_idx = u.user_idx " +
         whereClause + " " + orderBy;
 
-    PreparedStatement stmt = db_conn.prepareStatement(sql);
+    PreparedStatement stmt = db_conn.prepareStatement(
+        sql, ResultSet.TYPE_SCROLL_INSENSITIVE, ResultSet.CONCUR_READ_ONLY);
     ResultSet rs = stmt.executeQuery();
+
+    // 페이지 계산 (쿼리는 하나만 실행하고 결과에서 해당 페이지만 출력)
+    int listNum = 10;
+    int pageNum = 10;
+    int total = rs.last() ? rs.getRow() : 0;
+    int totalPage = Math.max(1, (total + listNum - 1) / listNum);
+    int currentPage = 1;
+    try { currentPage = Integer.parseInt(request.getParameter("page")); } catch (NumberFormatException e) {}
+    currentPage = Math.max(1, Math.min(currentPage, totalPage));
+    int startPage = (currentPage - 1) / pageNum * pageNum + 1;
+    int start = (currentPage - 1) * listNum;
+    if (start == 0) rs.beforeFirst(); else rs.absolute(start);
+
+    request.setAttribute("page", currentPage);
+    request.setAttribute("s_page", startPage);
+    request.setAttribute("e_page", Math.min(startPage + pageNum - 1, totalPage));
+    request.setAttribute("total_page", totalPage);
+    request.setAttribute("queryParam",
+        "&query=" + java.net.URLEncoder.encode(query, "UTF-8") +
+        "&search_by=" + java.net.URLEncoder.encode(searchBy, "UTF-8") +
+        "&sort_by=" + java.net.URLEncoder.encode(sortBy, "UTF-8"));
 %>
 
 <!DOCTYPE html>
@@ -88,7 +110,7 @@
             </tr>
 
             <%
-                while (rs.next()) {
+                for (int row = 0; row < listNum && rs.next(); row++) {
                     int idx = rs.getInt("board_idx");
                     String title = rs.getString("board_title");
                     String date = rs.getString("board_date");

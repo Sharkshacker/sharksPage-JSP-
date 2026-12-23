@@ -32,7 +32,7 @@ services:
       - mysql
 
   apache:
-    image: httpd:latest
+    build: ./apache   # .shtml SSI 실행이 켜진 Apache
     container_name: apache
     restart: unless-stopped
     ports:

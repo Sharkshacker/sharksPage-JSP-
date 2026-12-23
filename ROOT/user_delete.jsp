@@ -1,5 +1,5 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
-<%@ page import="java.sql.*" %>
+<%@ page import="java.sql.*, java.io.File" %>
 <%@ include file="db.jsp" %>
 <%
     request.setCharacterEncoding("UTF-8");
@@ -37,6 +37,18 @@
             if (maybe > 0) targetUid = maybe;
         } catch (Exception e) {}
     }
+
+    // 게시글이 남아 있으면 외래키 때문에 회원을 지울 수 없으므로 첨부파일과 게시글을 먼저 지운다
+    PreparedStatement files = db_conn.prepareStatement(
+        "SELECT board_file FROM board_table WHERE user_idx = ? AND board_file IS NOT NULL AND board_file <> ''");
+    files.setInt(1, targetUid);
+    ResultSet fileRs = files.executeQuery();
+    while (fileRs.next()) {
+        new File(application.getRealPath("/userupload"), fileRs.getString("board_file")).delete();
+    }
+    PreparedStatement deletePosts = db_conn.prepareStatement("DELETE FROM board_table WHERE user_idx = ?");
+    deletePosts.setInt(1, targetUid);
+    deletePosts.executeUpdate();
 
     PreparedStatement delete = db_conn.prepareStatement("DELETE FROM user_table WHERE user_idx = ?");
     delete.setInt(1, targetUid);

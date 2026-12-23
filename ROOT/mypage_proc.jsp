@@ -136,7 +136,8 @@
     // 기존 이미지 제거 요청
     if ("1".equals(removeFlag)) {
         String oldProfileImage = (String) session.getAttribute("profile_image");
-        if (oldProfileImage != null && !oldProfileImage.isEmpty()) {
+        if (oldProfileImage != null && !oldProfileImage.isEmpty()
+                && !"img/profileshark.png".equals(oldProfileImage)) { // 공용 기본 이미지는 지우지 않는다
             File imgFile = new File(application.getRealPath("/") + oldProfileImage);
             if (imgFile.exists()) {
                 imgFile.delete();

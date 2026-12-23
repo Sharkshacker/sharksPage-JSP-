@@ -6,7 +6,7 @@
     String search_by = request.getParameter("search_by") != null ? request.getParameter("search_by") : "";
     String query = request.getParameter("query") != null ? request.getParameter("query") : "";
     String sort_by = request.getParameter("sort_by") != null ? request.getParameter("sort_by") : "latest";
-    int page = request.getParameter("page") != null ? Integer.parseInt(request.getParameter("page")) : 1;
+    int pageNo = request.getParameter("page") != null ? Integer.parseInt(request.getParameter("page")) : 1;
 
     int list_num = 10;
     int page_num = 10;
@@ -49,14 +49,14 @@
     // 페이지 계산
     int total_page = (int)Math.ceil((double)total / list_num);
     int total_block = (int)Math.ceil((double)total_page / page_num);
-    int now_block = (int)Math.ceil((double)page / page_num);
+    int now_block = (int)Math.ceil((double)pageNo / page_num);
 
     int s_page = (now_block - 1) * page_num + 1;
     if (s_page < 1) s_page = 1;
     int e_page = now_block * page_num;
     if (e_page > total_page) e_page = total_page;
 
-    int start = (page - 1) * list_num;
+    int start = (pageNo - 1) * list_num;
     String pin_clause = "(user_idx = " + adminIdx + ") DESC";
 
     // 게시글 조회
@@ -77,6 +77,7 @@
     </tr>
 <%
     boolean hasRows = false;
+    Statement userStmt = db_conn.createStatement(); // stmt를 다시 쓰면 rs가 닫힌다
     while (rs.next()) {
         hasRows = true;
         int board_idx = rs.getInt("board_idx");
@@ -87,7 +88,7 @@
         // 작성자 이름 조회
         int writer_idx = rs.getInt("user_idx");
         String writer_name = "알 수 없음";
-        ResultSet userRs = stmt.executeQuery("SELECT user_id FROM user_table WHERE user_idx = " + writer_idx);
+        ResultSet userRs = userStmt.executeQuery("SELECT user_id FROM user_table WHERE user_idx = " + writer_idx);
         if (userRs.next()) writer_name = userRs.getString("user_id");
 %>
     <tr>
@@ -111,7 +112,7 @@
                       + "&sort_by=" + sort_by;
 
     // 페이징 변수 전달
-    request.setAttribute("page", page);
+    request.setAttribute("page", pageNo);
     request.setAttribute("s_page", s_page);
     request.setAttribute("e_page", e_page);
     request.setAttribute("total_page", total_page);

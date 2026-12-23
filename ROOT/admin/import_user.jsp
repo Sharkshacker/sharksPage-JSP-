@@ -1,5 +1,6 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ page import="javax.xml.parsers.*, org.w3c.dom.*" %>
+<%@ include file="../db.jsp" %>
 <%
     String result = "";
     if ("POST".equalsIgnoreCase(request.getMethod())) {
@@ -18,9 +19,35 @@
                 StringBuilder sb = new StringBuilder();
                 for (int i = 0; i < users.getLength(); i++) {
                     Element user = (Element) users.item(i);
-                    sb.append("ID: " + user.getElementsByTagName("id").item(0).getTextContent() + " / ");
-                    sb.append("PW: " + user.getElementsByTagName("pw").item(0).getTextContent() + " / ");
-                    sb.append("Email: " + user.getElementsByTagName("email").item(0).getTextContent() + "<br>");
+                    String id = user.getElementsByTagName("id").item(0).getTextContent();
+                    String pw = user.getElementsByTagName("pw").item(0).getTextContent();
+                    String email = user.getElementsByTagName("email").item(0).getTextContent();
+                    Node phone = user.getElementsByTagName("phonenum").item(0);
+
+                    // 등록에 실패해도 파싱 결과는 그대로 출력한다
+                    String status;
+                    try {
+                        PreparedStatement check = db_conn.prepareStatement("SELECT 1 FROM user_table WHERE user_id = ?");
+                        check.setString(1, id);
+                        if (check.executeQuery().next()) {
+                            status = "이미 등록된 ID";
+                        } else {
+                            PreparedStatement insert = db_conn.prepareStatement(
+                                "INSERT INTO user_table (user_id, user_password, user_email, user_phonenum) VALUES (?, ?, ?, ?)");
+                            insert.setString(1, id);
+                            insert.setString(2, pw);
+                            insert.setString(3, email);
+                            insert.setString(4, phone != null ? phone.getTextContent() : "");
+                            insert.executeUpdate();
+                            status = "등록 완료";
+                        }
+                    } catch (Exception e) {
+                        status = "등록 실패";
+                    }
+
+                    sb.append("ID: " + id + " / ");
+                    sb.append("PW: " + pw + " / ");
+                    sb.append("Email: " + email + " / " + status + "<br>");
                 }
                 result = sb.toString();
             } catch (Exception e) {

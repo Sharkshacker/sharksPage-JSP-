@@ -27,6 +27,9 @@
      Welcome to Tomcat
   </description>
 
+  <!-- Tomcat 9는 기본 요청 인코딩이 UTF-8이 아니라서 한글이 깨진다 -->
+  <request-character-encoding>UTF-8</request-character-encoding>
+
   <servlet>
     <servlet-name>jsp</servlet-name>
     <servlet-class>org.apache.jasper.servlet.JspServlet</servlet-class>

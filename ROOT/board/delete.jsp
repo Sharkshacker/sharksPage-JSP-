@@ -35,7 +35,7 @@
     if (rs.next()) {
         String boardFile = rs.getString("board_file");
         if (boardFile != null && !boardFile.isEmpty()) {
-            String uploadDir = application.getRealPath("../userupload/");
+            String uploadDir = application.getRealPath("/userupload");
             File file = new File(uploadDir + File.separator + boardFile);
             if (file.exists()) file.delete();
         }
